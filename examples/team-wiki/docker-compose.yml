@@ -1,0 +1,12 @@
+services:
+  proxy:
+    image: caddy:2.10-alpine
+    ports:
+      - "8080:80"
+    environment:
+      WIKI_USER: ${WIKI_USER:-team}
+      WIKI_HASH: ${WIKI_HASH:?set WIKI_HASH from `caddy hash-password`}
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+    extra_hosts:
+      - "host.docker.internal:host-gateway"

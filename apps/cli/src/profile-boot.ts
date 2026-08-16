@@ -33,6 +33,8 @@ import { resolveDshHome } from '@deepseek-ai/dsh-home-paths'
 
 /** Shipped agent-preset root: beside this app's own config, in both source and built layouts. */
 const SHIPPED_PRESET_ROOT = fileURLToPath(new URL('../config/agent-presets/', import.meta.url))
+/** Wiki-only system roster used when the profile name is `wiki`. */
+const WIKI_PRESET_ROOT = fileURLToPath(new URL('../config/wiki-presets/', import.meta.url))
 
 import { DSH_LAUNCH_ENVIRONMENT_KEY, type LaunchEnvironmentSnapshot } from '@deepseek-ai/dsh-launch-environment'
 import { provideCmdline } from '@deepseek-ai/dsh-cmdline'
@@ -157,11 +159,13 @@ function composeProfile(
   // The writable root the roster appends is `dsh-agent-presets`' own, so a
   // launcher that never reaches this patch still finds a person's presets.
   if (rows.has('agent-presets')) {
+    const wiki = name === 'wiki'
     composedOverlays.push({
       id: 'agent-presets',
       config: {
         ...(rows.get('agent-presets')?.config ?? {}) as Record<string, unknown>,
-        roots: [{ path: SHIPPED_PRESET_ROOT, trust: 'system' }],
+        roots: [{ path: wiki ? WIKI_PRESET_ROOT : SHIPPED_PRESET_ROOT, trust: 'system' }],
+        ...wiki ? { default: 'wiki' } : {},
       },
     })
   }

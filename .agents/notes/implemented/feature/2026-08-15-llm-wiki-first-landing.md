@@ -34,7 +34,9 @@ Config is schemastery with defaults (`.` / `raw` / `wiki` / `write`+`edit` / `fi
 
 Compositions that mount this plugin get a prefixed tool-error denial for `write`/`edit` under `raw/`, including symlink-followed identities. `read`/`grep`/`glob` are unchanged. Disposing the fiber removes the listener. Shell remains an unsafe combination unless the composition omits it.
 
-No new session events. No `SESSION_FORMAT_VERSION` bump. No product profile or `--preset` flag.
+No new session events. No `SESSION_FORMAT_VERSION` bump. No `--preset` flag.
+
+This fork also ships `dsh wiki` (`--profile wiki`): `dsh-wiki-app` over web-app, thinking disabled, system roster only `apps/cli/config/wiki-presets/wiki`, `includeUserRoot: false`. Put a reverse proxy with authentication in front; bind stays `127.0.0.1`. One team is one process and one workspace (`examples/team-wiki/`).
 
 ## Testing
 

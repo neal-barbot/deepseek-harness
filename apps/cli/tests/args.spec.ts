@@ -28,6 +28,9 @@ describe('parseDshArgs', () => {
     expect(parse(['web'])).toEqual({ mode: 'profile', profile: 'web', patches: [], args: [] })
     expect(parse(['web', '--patch', 'web.yml']))
       .toEqual({ mode: 'profile', profile: 'web', patches: ['web.yml'], args: [] })
+    expect(parse(['wiki'])).toEqual({ mode: 'profile', profile: 'wiki', patches: [], args: [] })
+    expect(parse(['wiki', '--port', '3080']))
+      .toEqual({ mode: 'profile', profile: 'wiki', patches: [], args: ['--port', '3080'] })
   })
 
   it('ends the launcher flags at the first token it does not own', () => {
@@ -68,6 +71,8 @@ describe('parseDshArgs', () => {
       .toEqual({ mode: 'dump-config', profile: 'web', defaultOnly: false, patches: [] })
     expect(parse(['web', '--dump-default-config']))
       .toEqual({ mode: 'dump-config', profile: 'web', defaultOnly: true, patches: [] })
+    expect(parse(['wiki', '--dump-default-config']))
+      .toEqual({ mode: 'dump-config', profile: 'wiki', defaultOnly: true, patches: [] })
   })
 
   it('rejects missing profile, removed flags, and contradictory inputs', () => {

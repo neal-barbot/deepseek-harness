@@ -34,7 +34,9 @@ Config 使用带默认值的 schemastery（`.` / `raw` / `wiki` / `write`+`edit`
 
 挂载本插件的组合会对 `raw/` 下的 `write`/`edit` 给出带前缀的工具错误拒绝，包括跟随符号链接后的身份。`read`/`grep`/`glob` 不变。释放 fiber 会去掉监听器。除非组合去掉 shell，否则 bash 仍是不安全组合。
 
-没有新的 session 事件。不提升 `SESSION_FORMAT_VERSION`。没有产品 profile，也没有 `--preset` 开关。
+没有新的 session 事件。不提升 `SESSION_FORMAT_VERSION`。没有 `--preset` 开关。
+
+本 fork 另外提供 `dsh wiki`（`--profile wiki`）：在 web-app 上叠 `dsh-wiki-app`，关闭 thinking，系统花名册只有 `apps/cli/config/wiki-presets/wiki`，`includeUserRoot: false`。前面放带认证的反代；监听仍是 `127.0.0.1`。一个团队对应一个进程和一份工作区（`examples/team-wiki/`）。
 
 ## 测试
 

@@ -8,6 +8,10 @@ Runnable demonstrations of the main DeepSeek Harness interfaces and extension po
 
 A compiled markdown wiki workspace: immutable `raw/`, model-maintained `wiki/`, and a bash-less headless composition. Copy the seed out of this clone before opening it. See the [llm-wiki example reference](llm-wiki/README.md).
 
+## team-wiki
+
+One-team Wiki product: `dsh wiki` plus a Caddy basic-auth proxy. One process, one workspace, no coding presets. See the [team-wiki example](team-wiki/README.md).
+
 ## mcp-memory
 
 Optional overlays that connect supported third-party memory servers through the generic MCP client. See the [memory example reference](mcp-memory/README.md).

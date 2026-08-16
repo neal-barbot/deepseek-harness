@@ -8,6 +8,10 @@
 
 编译型 markdown wiki 工作区：不可变的 `raw/`、由模型维护的 `wiki/`，以及去掉 bash 的 headless 组合。打开前先把种子拷出本仓库。详见 [llm-wiki 示例参考](llm-wiki/README.md)。
 
+## team-wiki
+
+单团队 Wiki 产品：`dsh wiki` 加 Caddy basic-auth 反代。一个进程、一份工作区、没有编码 preset。详见 [team-wiki 示例](team-wiki/README.md)。
+
 ## mcp-memory
 
 通过通用 MCP 客户端连接受支持第三方记忆服务器的可选 overlay。详见[记忆示例参考](mcp-memory/README.md)。

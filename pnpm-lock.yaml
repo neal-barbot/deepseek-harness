@@ -297,6 +297,9 @@ importers:
       '@deepseek-ai/dsh-web-app':
         specifier: workspace:^
         version: link:../../packages/bundle/web-app
+      '@deepseek-ai/dsh-wiki-app':
+        specifier: workspace:^
+        version: link:../../packages/bundle/wiki-app
       '@deepseek-ai/dsh-wiki-fs-policy':
         specifier: workspace:^
         version: link:../../packages/fs/wiki-fs-policy
@@ -1466,6 +1469,24 @@ importers:
       '@deepseek-ai/dsh-system-prompt':
         specifier: workspace:^
         version: link:../../core/system-prompt
+
+  packages/bundle/wiki-app:
+    devDependencies:
+      '@deepseek-ai/cordis':
+        specifier: workspace:^
+        version: link:../../../vendor/cordis
+      '@deepseek-ai/cordis-plugin-include':
+        specifier: workspace:^
+        version: link:../../../vendor/include
+      '@deepseek-ai/cordis-plugin-loader':
+        specifier: workspace:^
+        version: link:../../../vendor/loader
+      '@deepseek-ai/dsh-invariants':
+        specifier: workspace:^
+        version: link:../../runtime-diagnostics/invariants
+      js-yaml:
+        specifier: ^4.1.0
+        version: 4.2.0
 
   packages/client/connection:
     dependencies:
