@@ -26,7 +26,7 @@ export interface Config {
    * Directory that contains `rawRelPath` and `wikiRelPath`.
    * Default `.` (the session cwd).
    * Absolute: `ctx.fs.resolve` + `stat` in `apply()`; missing or non-directory throws.
-   * Relative: resolved per call as `resolve(sessionCwd, wikiRoot)`.
+   * Relative: must not contain `..`; resolved per call as `resolve(sessionCwd, wikiRoot)`.
    */
   wikiRoot?: string
   /** Relative path for immutable sources. Default `raw`. Must not be absolute or contain `..`. */
@@ -40,7 +40,7 @@ export interface Config {
   requireLayout?: boolean
   /** Tool names whose path argument is checked. Default `write`, `edit`. */
   mutationTools?: string[]
-  /** Argument key holding the path. Default `file_path` (`dsh-tool-fs`). */
+  /** Tool-argument key holding the path. Default `file_path` (`dsh-tool-fs`). Must be non-empty. */
   pathArgument?: string
 }
 
@@ -113,7 +113,7 @@ interface ResolvedConfig {
 function validateConfig(config: Config): ResolvedConfig {
   const rawRelPath = requiredRel(config.rawRelPath ?? DEFAULT_RAW, 'rawRelPath')
   const wikiRelPath = requiredRel(config.wikiRelPath ?? DEFAULT_WIKI, 'wikiRelPath')
-  const pathArgument = requiredRel(config.pathArgument ?? DEFAULT_PATH_ARGUMENT, 'pathArgument')
+  const pathArgument = requiredName(config.pathArgument ?? DEFAULT_PATH_ARGUMENT, 'pathArgument')
   if (isRelPrefix(rawRelPath, wikiRelPath) || isRelPrefix(wikiRelPath, rawRelPath)) {
     throw new Error(`${DENY_PREFIX} rawRelPath and wikiRelPath must not nest`)
   }
@@ -121,15 +121,33 @@ function validateConfig(config: Config): ResolvedConfig {
   if (mutationTools.length === 0 || mutationTools.some(tool => tool.trim() === '')) {
     throw new Error(`${DENY_PREFIX} mutationTools must be a non-empty list of non-empty names`)
   }
-  const wikiRoot = config.wikiRoot ?? DEFAULT_WIKI_ROOT
   return {
-    wikiRoot,
+    wikiRoot: requiredWikiRoot(config.wikiRoot ?? DEFAULT_WIKI_ROOT),
     rawRelPath,
     wikiRelPath,
     requireLayout: config.requireLayout !== false,
     mutationTools,
     pathArgument,
   }
+}
+
+function requiredName(value: string, field: string): string {
+  const trimmed = value.trim()
+  if (trimmed === '') {
+    throw new Error(`${DENY_PREFIX} ${field} must be a non-empty name`)
+  }
+  return trimmed
+}
+
+function requiredWikiRoot(wikiRoot: string): string {
+  const trimmed = wikiRoot.trim()
+  if (trimmed === '') {
+    throw new Error(`${DENY_PREFIX} wikiRoot must be a non-empty path`)
+  }
+  if (!isAbsolute(trimmed) && forbiddenRel(trimmed)) {
+    throw new Error(`${DENY_PREFIX} relative wikiRoot must not contain ".."`)
+  }
+  return trimmed
 }
 
 function requiredRel(value: string, field: string): string {

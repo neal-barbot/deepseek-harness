@@ -6,7 +6,7 @@
 
 ## 隔离
 
-不要把本仓库里的 `examples/llm-wiki/workspace` 当作 Web 工作区打开。`dsh-skill-filesystem` 会走到最近的 `.git`（也就是 harness 仓库根），因此 `llm-wiki` 不会进入目录，而且会加载 harness 自己的 `AGENTS.md`。
+不要把本仓库里的 `examples/llm-wiki/workspace` 当作 Web 工作区打开。Wiki 仍会从预设的 `customSkillDirs` 编目 `llm-wiki`，也仍会加载种子里的 `AGENTS.md`（`wiki/index.md` 是项目根标记），但 `dsh-skill-filesystem` 会走到最近的 `.git`（也就是本 harness 仓库根），并合并 harness 的 Skill 树。
 
 把种子拷出去并自建 git 根：
 
@@ -15,7 +15,7 @@ cp -R examples/llm-wiki/workspace ~/my-wiki
 cd ~/my-wiki && git init
 ```
 
-测试用 `tests/fixtures/isolate-workspace.ts` 在临时目录做同样的事。
+测试用 `tests/fixtures/isolate-workspace.ts` 拷贝种子并放一个 `.git` 哨兵，让 Skill 发现停在 wiki 根。
 
 ## Web（对外说明的人工路径）
 

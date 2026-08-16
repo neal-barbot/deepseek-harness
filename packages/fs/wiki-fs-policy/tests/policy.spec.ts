@@ -223,12 +223,26 @@ describe('load-time Config', () => {
     await expect(ctx.plugin(WikiFsPolicy, { pathArgument: '   ' })).rejects.toThrow(DENY_PREFIX)
   })
 
-  it('rejects pathArgument containing ..', async () => {
+  it('rejects a blank wikiRoot', async () => {
     const ctx = new Context()
     await ctx.plugin(SystemPrompt)
     await ctx.plugin(ToolRuntime)
     await ctx.plugin(LocalFileSystem)
-    await expect(ctx.plugin(WikiFsPolicy, { pathArgument: '../file_path' })).rejects.toThrow(DENY_PREFIX)
+    await expect(ctx.plugin(WikiFsPolicy, { wikiRoot: '   ' })).rejects.toThrow(DENY_PREFIX)
+  })
+
+  it('rejects a relative wikiRoot that contains ..', async () => {
+    const ctx = new Context()
+    await ctx.plugin(SystemPrompt)
+    await ctx.plugin(ToolRuntime)
+    await ctx.plugin(LocalFileSystem)
+    await expect(ctx.plugin(WikiFsPolicy, { wikiRoot: '..' })).rejects.toThrow(DENY_PREFIX)
+  })
+
+  it('accepts a pathArgument that is not a filesystem path', async () => {
+    const cwd = workspace()
+    const { ctx } = await setup(cwd, { pathArgument: 'target' })
+    expect(ctx.tools.schemas().map(s => s.name).sort()).toEqual(['edit', 'grep', 'read', 'write'])
   })
 
   it('rejects a blank mutation tool name', async () => {
@@ -282,6 +296,26 @@ describe('load-time Config', () => {
 })
 
 describe('deny / allow', () => {
+  it('denies write of a path that does not yet exist under raw/', async () => {
+    const cwd = workspace()
+    const { ctx, executed } = await setup(cwd)
+    const result = await call(ctx, 'write', { file_path: 'raw/brand-new.md', content: 'hacked' }, cwd)
+    expect(result.isError).toBe(true)
+    expect(text(result)).toContain(DENY_PREFIX)
+    expect(executed).toEqual([])
+  })
+
+  it('denies write that traverses into raw/', async () => {
+    const cwd = workspace()
+    const sample = join(cwd, 'raw', 'sample.md')
+    const { ctx, executed } = await setup(cwd)
+    const result = await call(ctx, 'write', { file_path: 'wiki/../raw/sample.md', content: 'hacked' }, cwd)
+    expect(result.isError).toBe(true)
+    expect(text(result)).toContain(DENY_PREFIX)
+    expect(executed).toEqual([])
+    expect(readFileSync(sample, 'utf8')).toBe('source\n')
+  })
+
   it('denies write under raw/ and leaves the file unchanged', async () => {
     const cwd = workspace()
     const sample = join(cwd, 'raw', 'sample.md')

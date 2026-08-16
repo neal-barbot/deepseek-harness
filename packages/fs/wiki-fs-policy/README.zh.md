@@ -21,12 +21,12 @@ await ctx.plugin(WikiFsPolicy)
 
 | 字段 | 默认值 | 规则 |
 |---|---|---|
-| `wikiRoot` | `.` | 包含 `rawRelPath` 与 `wikiRelPath` 的目录。相对值相对会话 cwd 解析。绝对值必须在 `apply()` 时已作为 `ctx.fs` 中的目录存在。 |
+| `wikiRoot` | `.` | 包含 `rawRelPath` 与 `wikiRelPath` 的目录。相对值相对会话 cwd 解析，且不得包含 `..`。绝对值必须在 `apply()` 时已作为 `ctx.fs` 中的目录存在。 |
 | `rawRelPath` | `raw` | 相对、非空、不含 `..`，且不等于 `wikiRelPath`。 |
 | `wikiRelPath` | `wiki` | 与 `rawRelPath` 相同约束。 |
 | `requireLayout` | `true` | 除非解析后的 wiki 根下这两个路径都是目录，否则拒绝每一次已配置变更。 |
 | `mutationTools` | `['write', 'edit']` | 非空工具名列表。 |
-| `pathArgument` | `file_path` | 保存路径的参数键（`dsh-tool-fs`）。 |
+| `pathArgument` | `file_path` | 保存路径的工具参数键（`dsh-tool-fs`）。必须非空。 |
 
 错误配置会在 `apply()` 抛出带 `wiki-fs-policy:` 前缀的消息。布局在每次变更时检查，而不是在会话开始时：缺失的 `raw/` 上 `ctx.fs.resolve` 仍会成功，`stat` 才是失败点。
 

@@ -6,7 +6,7 @@ A compiled markdown wiki workspace for DeepSeek Harness. Raw sources stay in `ra
 
 ## Isolation
 
-Do not open `examples/llm-wiki/workspace` as a Web workspace from this clone. `dsh-skill-filesystem` walks to the nearest `.git` (the harness root), so `llm-wiki` is not catalogued and the harness `AGENTS.md` loads instead.
+Do not open `examples/llm-wiki/workspace` as a Web workspace from this clone. Wiki still catalogs `llm-wiki` from the preset `customSkillDirs` and still loads the seed `AGENTS.md` (`wiki/index.md` is a project-root marker), but `dsh-skill-filesystem` walks to the nearest `.git` (this harness root) and merges the harness skill trees.
 
 Copy the seed out and give it its own git root:
 
@@ -15,7 +15,7 @@ cp -R examples/llm-wiki/workspace ~/my-wiki
 cd ~/my-wiki && git init
 ```
 
-Tests use `tests/fixtures/isolate-workspace.ts` to do the same into a temp directory.
+Tests use `tests/fixtures/isolate-workspace.ts` to copy the seed and add a `.git` sentinel so skill discovery stops at the wiki.
 
 ## Web (the advertised human path)
 

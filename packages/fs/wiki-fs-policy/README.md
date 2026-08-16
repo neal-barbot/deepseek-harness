@@ -21,12 +21,12 @@ All fields are optional. The Loader fills defaults; a row with no `config:` is v
 
 | Field | Default | Rules |
 |---|---|---|
-| `wikiRoot` | `.` | Directory that contains `rawRelPath` and `wikiRelPath`. Relative values resolve against the session cwd. An absolute value must exist as a directory in `ctx.fs` at `apply()`. |
+| `wikiRoot` | `.` | Directory that contains `rawRelPath` and `wikiRelPath`. Relative values resolve against the session cwd and must not contain `..`. An absolute value must exist as a directory in `ctx.fs` at `apply()`. |
 | `rawRelPath` | `raw` | Relative, non-empty, no `..`, not equal to `wikiRelPath`. |
 | `wikiRelPath` | `wiki` | Same constraints as `rawRelPath`. |
 | `requireLayout` | `true` | Each configured mutation is denied unless both paths exist as directories under the resolved wiki root. |
 | `mutationTools` | `['write', 'edit']` | Non-empty tool names. |
-| `pathArgument` | `file_path` | Argument key holding the path (`dsh-tool-fs`). |
+| `pathArgument` | `file_path` | Tool-argument key holding the path (`dsh-tool-fs`). Must be non-empty. |
 
 Misconfiguration throws at `apply()` with a `wiki-fs-policy:` message. Layout is checked on each mutation, not at session start: `ctx.fs.resolve` of a missing `raw/` succeeds, and `stat` is the fail-loud point.
 

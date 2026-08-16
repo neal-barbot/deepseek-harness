@@ -140,7 +140,6 @@ describe('llm-wiki keyless snapshots', () => {
   }, LOADER_SMOKE_TEST_TIMEOUT_MS)
 
   it('queries the wiki and cites a source page', async () => {
-    let stream = ''
     await runScenario(
       'query-loop',
       'What does the wiki say about the sample article?',
@@ -149,7 +148,7 @@ describe('llm-wiki keyless snapshots', () => {
         expect(index).toContain('type: index')
       },
     )
-    stream = await readFile(join(snapshotsDir, 'query-loop', 'stream-json.expected.jsonl'), 'utf8')
+    const stream = await readFile(join(snapshotsDir, 'query-loop', 'stream-json.expected.jsonl'), 'utf8')
     expect(stream).toContain('[[sources/sample-article]]')
     expect(stream).toContain('"name":"read"')
   }, LOADER_SMOKE_TEST_TIMEOUT_MS)

@@ -38,4 +38,6 @@ Config 使用带默认值的 schemastery（`.` / `raw` / `wiki` / `write`+`edit`
 
 ## 测试
 
-`packages/fs/wiki-fs-policy/tests/policy.spec.ts` 使用真实 `dsh-fs-local` 和哑变更工具覆盖：拒绝 `raw/` 写入/编辑且字节不变，允许 `wiki/` 写入，放行 `read`/`grep`，拒绝指向 `raw/` 的 `wiki/` 符号链接，拒绝缺失路径和缺失会话 cwd，拒绝 `raw` 为文件和缺失布局，拒绝相对 `wikiRoot` 指向文件，给抛出的 `resolve` 加前缀，错误 Config 在加载时失败，以及 fiber dispose 后停止拒绝。
+`packages/fs/wiki-fs-policy/tests/policy.spec.ts` 使用真实 `dsh-fs-local` 和哑变更工具覆盖：拒绝 `raw/` 写入/编辑且字节不变，拒绝尚未存在的路径和 `wiki/../raw/` 穿越，允许 `wiki/` 写入，放行 `read`/`grep`，拒绝指向 `raw/` 的 `wiki/` 符号链接，拒绝缺失路径和缺失会话 cwd，拒绝 `raw` 为文件和缺失布局，拒绝相对 `wikiRoot` 指向文件，拒绝包含 `..` 的相对 `wikiRoot`，给抛出的 `resolve` 加前缀，错误 Config 在加载时失败，以及 fiber dispose 后停止拒绝。
+
+`examples/llm-wiki/tests/preset.spec.ts` 断言可拷贝组合点名 `dsh-wiki-fs-policy`，且不含 bash、pwsh 或 `str_replace_editor`。`apps/cli/tests/web-agent-presets.e2e.ts` 把 `examples/llm-wiki/preset/wiki` 拷进派生用户根，`standingKeyFor('wiki')` 挂载它；Wiki 会话没有 `bash`/`str_replace_editor`，对 `raw/` 的 `write` 被拒绝。带密钥 ingest（`examples/llm-wiki/tests/ingest.e2e.ts`）断言 `raw/sample-article.md` 与种子字节相同。
