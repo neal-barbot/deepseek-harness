@@ -1,0 +1,7 @@
+{
+  "name": "team-wiki-example",
+  "private": true,
+  "version": "0.0.1",
+  "type": "module",
+  "description": "One-team Wiki product: dsh wiki plus a basic-auth reverse proxy"
+}

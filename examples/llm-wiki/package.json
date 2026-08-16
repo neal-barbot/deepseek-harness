@@ -1,0 +1,7 @@
+{
+  "name": "llm-wiki-example",
+  "private": true,
+  "version": "0.0.1",
+  "type": "module",
+  "description": "Runnable demo: compiled markdown wiki workspace on a bash-less headless composition"
+}

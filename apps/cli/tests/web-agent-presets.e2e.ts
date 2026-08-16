@@ -1,5 +1,5 @@
 import { randomUUID } from 'node:crypto'
-import { mkdir, mkdtemp, readFile, stat, writeFile } from 'node:fs/promises'
+import { cp, mkdir, mkdtemp, readFile, stat, writeFile } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { fileURLToPath } from 'node:url'
 import { dirname, join } from 'node:path'
@@ -14,6 +14,7 @@ import { settingsNamespace } from '@deepseek-ai/dsh-settings'
 import { resolveSessionPreset, SETTINGS_NAMESPACE } from '@deepseek-ai/dsh-agent-presets'
 import { applyChildComposition, childSessionMeta } from '@deepseek-ai/dsh-subagent'
 import { CallId } from '@deepseek-ai/dsh-llm'
+import { isolateWikiWorkspace } from '../../../examples/llm-wiki/tests/fixtures/isolate-workspace.ts'
 import type {} from '@deepseek-ai/dsh-compaction-basic'
 import type {} from '@deepseek-ai/dsh-skill'
 import type {} from '@deepseek-ai/dsh-tools'
@@ -29,6 +30,7 @@ const WEB_PATCH = join(REPO_ROOT, 'packages/bundle/web-app/cordis.patch.yml')
 /** The installation anchor whose dependency surface the preset module fallback mirrors. */
 const INSTALL_ANCHOR = join(REPO_ROOT, 'apps/cli/package.json')
 const EXAMPLES_INSTALL_ANCHOR = join(REPO_ROOT, 'examples/package.json')
+const WIKI_PRESET_DIR = join(REPO_ROOT, 'examples/llm-wiki/preset/wiki')
 const MINIMAL_PROMPT = 'You are a helpful software engineer assistant.'
 const MINIMAL_BASH_DESCRIPTION = `Run commands in a bash shell
 * When invoking this tool, the contents of the "command" parameter does NOT need to be XML-escaped.
@@ -662,6 +664,7 @@ describe('a launcher that configures no writable root', () => {
       join(home, '.agent-presets', 'derived-mine', 'agent.cordis.yml'),
       '- id: tool-todo\n  name: \'@deepseek-ai/dsh-tool-todo\'\n  config:\n    allowParallelInProgress: true\n',
     )
+    await cp(WIKI_PRESET_DIR, join(home, '.agent-presets', 'wiki'), { recursive: true })
     const settingsFile = join(await mkdtemp(join(tmpdir(), 'dsh-preset-derived-settings-')), 'settings.yaml')
     await writeFile(settingsFile, '{}\n')
     // Only the shipped root, exactly what `composeProfile` supplies; the
@@ -697,6 +700,41 @@ describe('a launcher that configures no writable root', () => {
     })
     try {
       expect(toolNames(derivedCtx, handle.agent)).toContain('todo_write')
+    } finally {
+      await handle.dispose()
+    }
+  })
+
+  it('mounts the copied Wiki user preset without bash and denies raw/ writes', async () => {
+    const listed = await derivedCtx.agentPresets.list()
+    const wiki = listed.find(preset => preset.id === 'wiki')
+    expect(wiki).toMatchObject({ trust: 'user', name: 'Wiki' })
+    expect(wiki?.broken).toBeUndefined()
+    await expect(derivedCtx.agentPresets.standingKeyFor('wiki')).resolves.toBeDefined()
+
+    const cwd = await mkdtemp(join(tmpdir(), 'dsh-wiki-user-preset-'))
+    await isolateWikiWorkspace(cwd)
+    const handle = await derivedCtx.agents.create({
+      sessionId: SessionId('preset-wiki-user'),
+      meta: { cwd },
+      setup: agentCtx => derivedCtx.agentPresets.mount(agentCtx, 'wiki').then(() => undefined),
+    })
+    try {
+      const names = toolNames(derivedCtx, handle.agent)
+      expect(names).toEqual(expect.arrayContaining(['ask_user_question', 'edit', 'read', 'skill', 'write']))
+      expect(names).not.toContain('bash')
+      expect(names).not.toContain('str_replace_editor')
+      const raw = await readFile(join(cwd, 'raw/sample-article.md'), 'utf8')
+      const result = await derivedCtx.tools.execute({
+        signal: new AbortController().signal,
+        callId: CallId('wiki-raw-deny'),
+        name: 'write',
+        arguments: { file_path: 'raw/sample-article.md', content: 'hacked\n' },
+        agent: handle.agent,
+      })
+      expect(result.isError).toBe(true)
+      expect(JSON.stringify(result)).toContain('wiki-fs-policy:')
+      expect(await readFile(join(cwd, 'raw/sample-article.md'), 'utf8')).toBe(raw)
     } finally {
       await handle.dispose()
     }

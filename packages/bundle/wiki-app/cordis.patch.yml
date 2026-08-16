@@ -1,0 +1,13 @@
+# Team Wiki layer over dsh-base + dsh-web-app.
+# Loader patches replace the whole row config. Restate every key this row needs.
+
+- id: llm-deepseek
+  name: '@deepseek-ai/dsh-llm-deepseek'
+  config:
+    thinking: disabled
+
+- id: agent-presets
+  name: '@deepseek-ai/dsh-agent-presets'
+  config:
+    default: wiki
+    includeUserRoot: false

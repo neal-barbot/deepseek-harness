@@ -2993,6 +2993,40 @@ export interface Config {
 
 来源：[`packages/web/web-search-perplexity/src/index.ts:32`](../packages/web/web-search-perplexity/src/index.ts)
 
+<a id="deepseek-aidsh-wiki-fs-policy"></a>
+
+## `@deepseek-ai/dsh-wiki-fs-policy`
+
+需要：`tools` · `fs`
+
+```ts config-catalog
+/** Validated plugin configuration after Loader defaults. */
+export interface Config {
+  /**
+   * Directory that contains `rawRelPath` and `wikiRelPath`.
+   * Default `.` (the session cwd).
+   * Absolute: `ctx.fs.resolve` + `stat` in `apply()`; missing or non-directory throws.
+   * Relative: resolved per call as `resolve(sessionCwd, wikiRoot)`.
+   */
+  wikiRoot?: string
+  /** Relative path for immutable sources. Default `raw`. Must not be absolute or contain `..`. */
+  rawRelPath?: string
+  /** Relative path for compiled pages. Default `wiki`. Must not be absolute or contain `..`. */
+  wikiRelPath?: string
+  /**
+   * When true (default), every configured mutation is denied unless both
+   * `rawRelPath` and `wikiRelPath` exist as directories under the resolved wiki root.
+   */
+  requireLayout?: boolean
+  /** Tool names whose path argument is checked. Default `write`, `edit`. */
+  mutationTools?: string[]
+  /** Argument key holding the path. Default `file_path` (`dsh-tool-fs`). */
+  pathArgument?: string
+}
+```
+
+来源：[`packages/fs/wiki-fs-policy/src/index.ts:24`](../packages/fs/wiki-fs-policy/src/index.ts)
+
 <a id="deepseek-aidsh-workflow-worker-thread"></a>
 
 ## `@deepseek-ai/dsh-workflow-worker-thread`

@@ -1,0 +1,3 @@
+name: Wiki
+description: Maintain a compiled markdown wiki in the current workspace. No shell.
+order: 50
