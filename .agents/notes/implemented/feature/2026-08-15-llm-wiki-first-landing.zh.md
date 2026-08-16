@@ -16,7 +16,7 @@ Status: implemented
 
 Config 使用带默认值的 schemastery（`.` / `raw` / `wiki` / `write`+`edit` / `file_path`）。相对布局名不得为绝对路径或包含 `..`。布局在每次变更时通过 `stat` 检查，因为对缺失 `raw/` 调用 `ctx.fs.resolve` 仍会成功。绝对 `wikiRoot` 在 `apply()` 时必须已是 `ctx.fs` 中存在的目录。`rawRelPath` 与 `wikiRelPath` 不得互相嵌套。`tools/pre-execute` 监听器只在允许成功之后、在 resolve/stat 的 catch 之外调用 `next()`。
 
-本包不交付 Skill、example 叶子、agent preset 或 CLI 依赖。那些留给后续 PR。在出现第二个后端之前，没有 `ctx.wiki` Service Definition。以后若增加 `wiki_lint`，也只注册到 `ctx.tools`。
+`examples/llm-wiki/` 是第一条可到达的组合。Headless 测试通过 `wiki-driver.ts` 在 `workspace/` 的隔离副本（自有 `.git`）上启动 `headless.cordis.yml`。无密钥 snapshot 使用 `headless.cordis.snapshot.yml` 以及挂在 `deepseek-official` 上的 `wiki-scripted-llm.ts`。场景：`raw-write-denied`、`wiki-write-allowed`、`skill-catalog`。不要把仓内种子当作 Web 工作区打开。在出现第二个后端之前，没有 `ctx.wiki` Service Definition。以后若增加 `wiki_lint`，也只注册到 `ctx.tools`。Web 用户预设和脚本化 ingest 回路仍是后续工作。产品 CLI 尚未依赖本包。
 
 ## 考虑过的替代方案
 

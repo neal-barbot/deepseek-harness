@@ -16,7 +16,7 @@ Enforcement is `tools/pre-execute`, not `fs/write-intent` (single-slot, already 
 
 Config is schemastery with defaults (`.` / `raw` / `wiki` / `write`+`edit` / `file_path`). Relative layout names must not be absolute or contain `..`. Layout is checked on each mutation via `stat`, because `ctx.fs.resolve` of a missing `raw/` succeeds. Absolute `wikiRoot` is validated as an existing directory in `ctx.fs` at `apply()`. `rawRelPath` and `wikiRelPath` must not nest. The `tools/pre-execute` listener calls `next()` only after a successful allow, outside the resolve/stat catch.
 
-This package does not ship a Skill, example leaf, agent preset, or CLI dependency. Those wait for later PRs. There is no `ctx.wiki` Service Definition until a second backend exists. A later `wiki_lint` tool, if added, registers on `ctx.tools` only.
+`examples/llm-wiki/` is the first reachable composition. Headless tests boot `headless.cordis.yml` through `wiki-driver.ts` on an isolated copy of `workspace/` (own `.git`). Keyless snapshots use `headless.cordis.snapshot.yml` and `wiki-scripted-llm.ts` on `deepseek-official`. Scenarios: `raw-write-denied`, `wiki-write-allowed`, `skill-catalog`. Do not open the in-repo seed as a Web workspace. There is no `ctx.wiki` Service Definition until a second backend exists. A later `wiki_lint` tool, if added, registers on `ctx.tools` only. The Web user-preset and scripted ingest loop remain later work. The product CLI does not depend on this package yet.
 
 ## Alternatives considered
 

@@ -4,6 +4,10 @@
 
 展示 DeepSeek Harness 主要接口和扩展点的可运行演示。每个子目录负责自己的配置、前置条件、命令和详细行为。
 
+## llm-wiki
+
+编译型 markdown wiki 工作区：不可变的 `raw/`、由模型维护的 `wiki/`，以及去掉 bash 的 headless 组合。打开前先把种子拷出本仓库。详见 [llm-wiki 示例参考](llm-wiki/README.md)。
+
 ## mcp-memory
 
 通过通用 MCP 客户端连接受支持第三方记忆服务器的可选 overlay。详见[记忆示例参考](mcp-memory/README.md)。
