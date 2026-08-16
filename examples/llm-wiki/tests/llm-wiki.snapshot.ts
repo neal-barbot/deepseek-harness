@@ -123,4 +123,46 @@ describe('llm-wiki keyless snapshots', () => {
       async () => {},
     )
   }, LOADER_SMOKE_TEST_TIMEOUT_MS)
+
+  it('ingests a raw source into wiki pages, index, and log', async () => {
+    await runScenario(
+      'ingest-loop',
+      'Ingest raw/sample-article.md into the wiki.',
+      async (cwd) => {
+        const source = await readFile(join(cwd, 'wiki/sources/sample-article.md'), 'utf8')
+        const index = await readFile(join(cwd, 'wiki/index.md'), 'utf8')
+        const log = await readFile(join(cwd, 'wiki/log.md'), 'utf8')
+        expect(source).toContain('NS800RT7P65')
+        expect(index).toContain('sample-article')
+        expect(log).toMatch(/^## \[2026-08-15\] ingest/m)
+      },
+    )
+  }, LOADER_SMOKE_TEST_TIMEOUT_MS)
+
+  it('queries the wiki and cites a source page', async () => {
+    let stream = ''
+    await runScenario(
+      'query-loop',
+      'What does the wiki say about the sample article?',
+      async (cwd) => {
+        const index = await readFile(join(cwd, 'wiki/index.md'), 'utf8')
+        expect(index).toContain('type: index')
+      },
+    )
+    stream = await readFile(join(snapshotsDir, 'query-loop', 'stream-json.expected.jsonl'), 'utf8')
+    expect(stream).toContain('[[sources/sample-article]]')
+    expect(stream).toContain('"name":"read"')
+  }, LOADER_SMOKE_TEST_TIMEOUT_MS)
+
+  it('lints the wiki with the skill headings', async () => {
+    await runScenario(
+      'lint-loop',
+      'Lint the wiki.',
+      async () => {},
+    )
+    const stream = await readFile(join(snapshotsDir, 'lint-loop', 'stream-json.expected.jsonl'), 'utf8')
+    expect(stream).toContain('## Missing index entries')
+    expect(stream).toContain('## Broken wikilinks')
+    expect(stream).toContain('"name":"glob"')
+  }, LOADER_SMOKE_TEST_TIMEOUT_MS)
 })

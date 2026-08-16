@@ -17,15 +17,21 @@ cd ~/my-wiki && git init
 
 测试用 `tests/fixtures/isolate-workspace.ts` 在临时目录做同样的事。
 
-## Headless 运行（本叶子）
+## Web（对外说明的人工路径）
+
+```sh
+mkdir -p "${DSH_HOME:-$HOME/.dsh}/.agent-presets"
+cp -R examples/llm-wiki/preset/wiki "${DSH_HOME:-$HOME/.dsh}/.agent-presets/wiki"
+pnpm dsh web
+```
+
+打开隔离后的工作区（`~/my-wiki`），然后选择 **Wiki**。没有 `--preset` 开关。产品 Loader 从 CLI 包解析 `@deepseek-ai/dsh-wiki-fs-policy`。
+
+## Headless（本叶子）
 
 在隔离副本上通过 `tests/fixtures/wiki-driver.ts` 启动 `headless.cordis.yml`。该组合去掉 bash、jobs 和 Code Mode。这是唯一对外说明的 headless 路径。
 
 无密钥 snapshot 使用 `headless.cordis.snapshot.yml`：它整行禁用 DeepSeek 适配器和 `dsh-time-context`，并在 `deepseek-official` 路由上插入 `wiki-scripted-llm.ts`。不要只补丁 `agent-spine` 的一部分，除非重写其完整 config。
-
-## Web 路径（PR3）
-
-把 `preset/wiki` 拷到 `$DSH_HOME/.agent-presets/wiki`，打开隔离后的工作区，然后选择 Wiki。没有 `--preset` 开关。
 
 ## 不安全组合
 

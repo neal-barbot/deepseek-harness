@@ -2,5 +2,5 @@
 # side as of the last confirmed-consistent state. Both languages carry equal authority;
 # after editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write .agents/notes/implemented/feature/2026-08-15-llm-wiki-first-landing.md
-2026-08-15-llm-wiki-first-landing.md: b7d918a96b2156c657576abe1800e05f7249df4c
-2026-08-15-llm-wiki-first-landing.zh.md: 8b225244f34fd22c6ee49231f3fee0632d3641bc
+2026-08-15-llm-wiki-first-landing.md: 1e8f6b19379989ea143a4d6c88e368ab306ae3c1
+2026-08-15-llm-wiki-first-landing.zh.md: 8a9ed54fb545ee12ab83347b53311aa07415e90c

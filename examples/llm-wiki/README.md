@@ -17,15 +17,21 @@ cd ~/my-wiki && git init
 
 Tests use `tests/fixtures/isolate-workspace.ts` to do the same into a temp directory.
 
-## Headless run (this leaf)
+## Web (the advertised human path)
+
+```sh
+mkdir -p "${DSH_HOME:-$HOME/.dsh}/.agent-presets"
+cp -R examples/llm-wiki/preset/wiki "${DSH_HOME:-$HOME/.dsh}/.agent-presets/wiki"
+pnpm dsh web
+```
+
+Open the isolated workspace (`~/my-wiki`) and pick **Wiki**. There is no `--preset` flag. The product Loader resolves `@deepseek-ai/dsh-wiki-fs-policy` from the CLI package.
+
+## Headless (this leaf)
 
 Boot `headless.cordis.yml` through `tests/fixtures/wiki-driver.ts` on an isolated copy. That composition omits bash, jobs, and Code Mode. It is the only advertised headless path.
 
 Keyless snapshots use `headless.cordis.snapshot.yml`, which disables the DeepSeek adapter and `dsh-time-context` as whole rows and inserts `wiki-scripted-llm.ts` on the `deepseek-official` route. Do not patch `agent-spine` unless you restate its full config.
-
-## Web path (PR3)
-
-Copy `preset/wiki` to `$DSH_HOME/.agent-presets/wiki`, open the isolated workspace, and pick Wiki. There is no `--preset` flag.
 
 ## Unsafe combinations
 
